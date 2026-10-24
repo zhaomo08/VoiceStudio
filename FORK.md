@@ -7,21 +7,20 @@
 | 分支 | 用途 | 规则 |
 |---|---|---|
 | `main` | 上游镜像 | 只快进到 `upstream/main`，绝不提交 |
-| `develop` | 默认分支，自己开发 | 功能从这里切 `feat/*`，上游改动只用 `cherry-pick -x` 挑进来 |
+| `develop` | 默认分支，自己开发 | 功能从这里切 `feat/*`；跟进上游用 `git rebase upstream/main` |
 | `backup/pre-sync-20260929` | 旧 Tauri 时代的自定义提交 `e98efe44` | 只读备份 |
 
 ## 跟进上游
 
 ```bash
-scripts/sync-upstream.sh            # 快进 main 并推送，列出 develop 还没挑的上游提交
-scripts/sync-upstream.sh --list     # 只看列表，不联网
-
-git switch develop
-git cherry-pick -x <sha>            # 普通提交
-git cherry-pick -x -m 1 <sha>       # 上游 PR merge（列表里标了 [merge: -m 1]）
+git fetch upstream
+git switch main && git merge --ff-only upstream/main && git push origin main
+git switch develop && git rebase upstream/main && git push --force-with-lease origin develop
 ```
 
-`-x` 会在提交里写 `cherry picked from commit <sha>`，脚本靠它判断哪些已经挑过，**别省略**。
+上游一个月上千个提交，逐个 `cherry-pick` 跟不上（2026-10-24 一次落后 1330 个），改为整体 rebase。
+develop 上的自有提交尽量少、尽量只碰独立文件，rebase 才不冲突。
+`scripts/sync-upstream.sh` 是旧的 cherry-pick 流程留下的，只在想挑个别上游提交时用。
 
 新文件优先放在独立路径（如本文件），少改上游已有文件，降低以后 cherry-pick 冲突。
 

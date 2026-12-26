@@ -1,5 +1,7 @@
 # Hugging Face Token Setup
 
+离线模型模式下，用户点击保存或“立即测试”仍可向 Hugging Face 官方账号接口验证令牌；模型下载继续受 `HF_HUB_OFFLINE=1` 保护。普通状态读取和后台令牌解析不会因此联网，验证请求不跟随重定向，也不向镜像发送令牌。
+
 VoiceStudio uses a single HF token for every model download, license-gate
 check, and an explicit **Test now** action. This page covers the three places VoiceStudio will
 look for a token and the recommended path for v0.3+.

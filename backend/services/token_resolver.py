@@ -114,7 +114,7 @@ _READERS: dict[Source, callable] = {  # type: ignore[type-arg]
 # ── whoami validation ─────────────────────────────────────────────────────
 
 
-def _validate(source: Source, token: str) -> Optional[str]:
+def _validate(source: Source, token: str, *, explicit: bool = False) -> Optional[str]:
     """Returns the validated whoami username, or None if the token is invalid.
 
     Caches results for `_CACHE_TTL_SECONDS` per (source, token-hash) so the
@@ -129,9 +129,9 @@ def _validate(source: Source, token: str) -> Optional[str]:
         if now - ts < _CACHE_TTL_SECONDS:
             return username
 
-    from services.hf_auth import canonical_whoami
+    from services.hf_auth import canonical_whoami, explicit_canonical_whoami
     try:
-        info = canonical_whoami(token)
+        info = explicit_canonical_whoami(token) if explicit else canonical_whoami(token)
         name = (info or {}).get("name") if isinstance(info, dict) else None
         with _CACHE_LOCK:
             _VALIDATION_CACHE[key] = (now, name)
@@ -202,7 +202,7 @@ def state(*, validate: bool = False) -> dict:
     for source in _PRIORITY:
         token = _READERS[source]()
         if token:
-            username = _validate(source, token) if validate else None
+            username = _validate(source, token, explicit=True) if validate else None
             ok = (username is not None) if validate else None
             rows.append(SourceState(
                 source=source,
@@ -232,11 +232,11 @@ def persist_hub_token(token: str) -> None:
     goes to ``HF_ENDPOINT`` and would hand the token to a configured mirror.
     Never writes a git credential. Raises when the token is invalid.
     """
-    from services.hf_auth import canonical_whoami
+    from services.hf_auth import explicit_canonical_whoami
 
     if token.startswith("api_org"):
         raise ValueError("Use a personal account token, not an organization token")
-    info = canonical_whoami(token)
+    info = explicit_canonical_whoami(token)
     access = ((info or {}).get("auth") or {}).get("accessToken") or {}
     name = access.get("displayName") or f"oauth-{(info or {}).get('name') or 'user'}"
     try:

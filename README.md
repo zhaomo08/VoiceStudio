@@ -451,6 +451,10 @@ Download the IPA and follow the signing and sideloading instructions.
 Desktop and phone installers are on the [latest release](https://github.com/VoiceStudio-Labs/VoiceStudio/releases/latest); Docker images come from GHCR. No GPU? The app is fully usable on the CPU, just slower. Native GGUF engines can also use Vulkan on AMD, Intel and NVIDIA GPUs; OmniVoice GGUF picks its GPU and model size automatically on Windows and Linux ([OmniVoice](docs/engines/omnivoice-gguf.md#vulkan-acceleration), [CosyVoice](docs/engines/cosyvoice-gguf.md)). Speed by engine and hardware: [performance](docs/performance.md).
 
 
+## 本 fork 的本机部署
+
+Pro 本机运行、Mini 共享模型的目录和启停命令见 [Pro 运行说明](deploy/pro-local/README.md)。
+
 ## Get started
 
 Install using the options above. Then open **Voice cloning**, pick a voice or add a clean reference recording, type your text and generate. The app asks before it downloads any model.

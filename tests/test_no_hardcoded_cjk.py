@@ -39,6 +39,11 @@ _ALLOWED_PREFIXES = {
     "docs/readme/": "Translated READMEs and their native language-switcher links.",
 }
 _ALLOWED_FILES = {
+    "FORK.md": "Owner-maintained Chinese fork and deployment documentation, not UI copy.",
+    "docs/setup/huggingface-token.md": "Owner-requested Chinese explanation of explicit offline token validation.",
+    "deploy/pro-local/README.md": "Owner-maintained Chinese local deployment documentation.",
+    "deploy/pro-local/start.py": "Chinese maintainer comments in the opt-in local launcher; runtime messages are English.",
+    "deploy/pro-local/link-models.py": "Chinese maintainer documentation in the opt-in local model-index script.",
     "mobile/contract/tts/zipvoice-lexicon.txt": "Pinned multilingual pronunciation data, not UI copy.",
     "electron/src/main/blank-window-guard.ts": "Matches localized window text.",
     "README.md": "Presents translated project copy.",

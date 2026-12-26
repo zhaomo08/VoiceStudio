@@ -66,6 +66,30 @@ def canonical_whoami(token: str) -> dict:
     return HfApi(endpoint=CANONICAL_ENDPOINT).whoami(token=token)
 
 
+def explicit_canonical_whoami(token: str) -> dict:
+    """Validate after an explicit Save/Test action, even with offline weights.
+
+    Keep the Hub's process-wide offline switch intact: concurrent model loads
+    must stay cache-only. A separate bounded client contacts only the canonical
+    account endpoint and never follows redirects carrying the credential.
+    Background token resolution must continue using ``canonical_whoami``.
+    """
+    from huggingface_hub.errors import OfflineModeIsEnabled
+
+    try:
+        return canonical_whoami(token)
+    except OfflineModeIsEnabled:
+        import httpx
+
+        with httpx.Client(timeout=10.0, follow_redirects=False) as client:
+            response = client.get(
+                f"{CANONICAL_ENDPOINT}/api/whoami-v2",
+                headers={"Authorization": f"Bearer {token}"},
+            )
+            response.raise_for_status()
+            return response.json()
+
+
 def env_allows_token(environ) -> bool:
     """True unless ``environ['HF_ENDPOINT']`` names a non-Hugging Face host."""
     endpoint = (environ.get("HF_ENDPOINT") or "").strip()
@@ -133,6 +157,7 @@ __all__ = [
     "HF_AUTH_HOSTS",
     "apply_process_token_policy",
     "canonical_whoami",
+    "explicit_canonical_whoami",
     "env_allows_token",
     "host_gets_auth",
     "hub_endpoint",

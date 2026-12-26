@@ -2,6 +2,12 @@
 
 自用学习/二开 fork，上游 [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio)。
 
+## 本机运行（2026-11-29）
+
+VoiceStudio 已迁移为 Pro 本机推理，Mini 仅通过 SMB 提供已下载模型。目录、启停、数据位置与更新步骤见 [Pro 运行说明](deploy/pro-local/README.md)。
+
+本机凭据修复：`backend/services/hf_auth.py` 与 `token_resolver.py` 允许显式保存/测试 HF 令牌时访问官方账号接口，同时保持模型离线。回归用例在 `tests/test_hf_token_offline_validation.py`；今后 rebase 须保留此行为。
+
 ## 分支
 
 | 分支 | 用途 | 规则 |
